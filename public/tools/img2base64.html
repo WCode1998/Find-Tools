@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/tools/_shared.css"><title>图片转Base64 · 找兔子</title></head><body><div class="wrap">
+<h1><span class="logo">🐰</span> 图片转 Base64</h1><p class="sub">本地转换，可用于前端内嵌小图标</p>
+<div class="card"><label>选择图片</label>
+<input type="file" id="f" accept="image/*" onchange="conv()"></div>
+<div class="card"><label>预览</label><img id="img" style="max-width:100%;border-radius:8px;display:none"></div>
+<div class="card"><label>Base64</label><textarea id="o" rows="5" readonly></textarea>
+<button class="ghost" onclick="copy()">复制</button>
+<div class="muted" id="msg"></div></div>
+<script>
+function conv(){
+  const f=document.getElementById('f').files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const d=r.result;document.getElementById('o').value=d;document.getElementById('img').src=d;document.getElementById('img').style.display='block';
+    document.getElementById('msg').textContent=`${(f.size/1024).toFixed(1)} KB → Base64 ${Math.round(d.length/1024)} KB`;
+  };
+  r.readAsDataURL(f);
+}
+function copy(){navigator.clipboard.writeText(document.getElementById('o').value)}
+</script></div></body></html>

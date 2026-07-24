@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/tools/_shared.css"><title>Base64编解码 · 找兔子</title></head><body><div class="wrap">
+<h1><span class="logo">🐰</span> Base64 编解码</h1><p class="sub">文本与 Base64 互转</p>
+<div class="card"><label>输入</label><textarea id="t" rows="4" placeholder="输入文本或 Base64...">找兔子 hello</textarea>
+<div style="margin:8px 0"><button onclick="enc()">编码 →</button><button class="ghost" onclick="dec()">← 解码</button></div></div>
+<div class="card"><label>输出</label><textarea id="o" rows="4"></textarea>
+<button class="ghost" style="margin-top:8px" onclick="copy()">复制</button></div>
+<script>
+function enc(){document.getElementById('o').value=btoa(unescape(encodeURIComponent(document.getElementById('t').value)))}
+function dec(){try{document.getElementById('o').value=decodeURIComponent(escape(atob(document.getElementById('t').value)))}catch(e){document.getElementById('o').value='解码失败：非合法 Base64'}}
+function copy(){navigator.clipboard.writeText(document.getElementById('o').value)}
+</script></div></body></html>

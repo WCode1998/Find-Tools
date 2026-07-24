@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/tools/_shared.css"><title>图片压缩 · 找兔子</title></head><body><div class="wrap">
+<h1><span class="logo">🐰</span> 图片压缩</h1><p class="sub">本地浏览器压缩，图片不上传服务器，保护隐私</p>
+<div class="card"><label>选择图片</label><input type="file" id="f" accept="image/*" onchange="load()"></div>
+<div class="card" id="opt" style="display:none">
+<div class="row"><div><label>质量：<span id="qv">80</span>%</label><input type="range" id="q" min="10" max="100" value="80" oninput="document.getElementById('qv').textContent=this.value;comp()"></div>
+<div class="auto"><label>最大宽(px)</label><input id="w" type="number" value="1920" oninput="comp()" style="width:120px"></div></div>
+</div>
+<div class="card" id="res" style="display:none">
+<div class="grid2">
+<div><div class="muted">原图</div><img id="o1" style="max-width:100%;border-radius:8px"></div>
+<div><div class="muted">压缩后</div><img id="o2" style="max-width:100%;border-radius:8px"></div>
+</div>
+<div class="kv"><span>原大小</span><b id="s1">—</b></div>
+<div class="kv"><span>压缩后</span><b id="s2">—</b></div>
+<div class="kv"><span>压缩率</span><b id="sr">—</b></div>
+<button style="margin-top:10px" onclick="dl()">下载压缩图</button>
+</div>
+<script>
+let img=new Image(),url='',blob=null;
+function load(){const f=document.getElementById('f').files[0];if(!f)return;url=URL.createObjectURL(f);img=new Image();img.onload=()=>{document.getElementById('opt').style.display='block';document.getElementById('res').style.display='block';document.getElementById('o1').src=url;document.getElementById('s1').textContent=(f.size/1024).toFixed(1)+' KB';comp()};img.src=url}
+function comp(){
+  if(!img.width)return;const q=+document.getElementById('q').value/100;const maxW=+document.getElementById('w').value||1920;
+  const c=document.createElement('canvas');let w=img.width,h=img.height;
+  if(w>maxW){h=h*maxW/w;w=maxW}
+  c.width=w;c.height=h;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,w,h);
+  c.toBlob(b=>{blob=b;const u=URL.createObjectURL(b);document.getElementById('o2').src=u;document.getElementById('s2').textContent=(b.size/1024).toFixed(1)+' KB';
+  const o=img.naturalWidth?0:0;document.getElementById('sr').textContent=Math.round((1-b.size/(+document.getElementById('s1').textContent.replace(' KB','')))*100)+'%';},'image/jpeg',q)
+}
+function dl(){if(!blob)return;const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='compressed.jpg';a.click()}
+</script></div></body></html>

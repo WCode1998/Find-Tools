@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/tools/_shared.css"><title>时间戳转换 · 找兔子</title></head>
+<body><div class="wrap">
+<h1><span class="logo">🐰</span> 时间戳转换</h1><p class="sub">时间戳与北京时间互转，支持秒/毫秒</p>
+<div class="card">
+<label>时间戳（秒或毫秒）</label>
+<input id="ts" placeholder="如 1719500000" oninput="fromTs()">
+<div class="muted" style="margin:8px 0">或选时间：</div>
+<input type="datetime-local" id="dt" oninput="fromDt()">
+</div>
+<div class="card"><div class="out" id="out">结果会显示在这里</div></div>
+<script>
+function pad(n){return String(n).padStart(2,'0')}
+function fmt(d){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`}
+function fromTs(){
+  const v=document.getElementById('ts').value.trim(); if(!v) return;
+  let n=Number(v); if(isNaN(n)) return;
+  if(v.length===10) n*=1000;
+  const d=new Date(n);
+  document.getElementById('dt').value=d.toISOString().slice(0,19);
+  document.getElementById('out').textContent=fmt(d)+`\n当前时间戳：${Math.floor(Date.now()/1000)}（秒） / ${Date.now()}（毫秒）`;
+}
+function fromDt(){
+  const v=document.getElementById('dt').value; if(!v) return;
+  const d=new Date(v);
+  document.getElementById('ts').value=Math.floor(d.getTime()/1000);
+  document.getElementById('out').textContent=`时间戳（秒）：${Math.floor(d.getTime()/1000)}\n时间戳（毫秒）：${d.getTime()}\n北京时间：${fmt(d)}`;
+}
+fromTs();
+</script></div></body></html>

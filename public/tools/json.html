@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/tools/_shared.css"><title>JSON格式化 · 找兔子</title></head>
+<body><div class="wrap">
+<h1><span class="logo">🐰</span> JSON 格式化</h1><p class="sub">压缩/展开/校验，本地处理不上传</p>
+<div class="card">
+<textarea id="t" rows="6" placeholder='粘贴 JSON，如 {"a":1,"b":[2,3]}'></textarea>
+<div style="margin-top:10px">
+<button onclick="fmt(2)">美化</button>
+<button class="ghost" onclick="fmt(0)">压缩</button>
+<button class="ghost" onclick="esc()">转义</button>
+<button class="ghost" onclick="clr()">清空</button>
+</div>
+</div>
+<div class="card"><textarea id="o" rows="8" readonly placeholder="结果..."></textarea>
+<div class="muted" id="msg"></div></div>
+<script>
+function fmt(ind){
+  const v=document.getElementById('t').value; const msg=document.getElementById('msg');
+  try{const j=JSON.parse(v);document.getElementById('o').value=JSON.stringify(j,null,ind);msg.textContent='✅ 合法 JSON，共 '+JSON.stringify(j).length+' 字符';msg.style.color='#16a34a'}
+  catch(e){document.getElementById('o').value='';msg.textContent='❌ '+e.message;msg.style.color='#dc2626'}
+}
+function esc(){const v=document.getElementById('t').value;document.getElementById('o').value=JSON.stringify(v);document.getElementById('msg').textContent='已转义为字符串'}
+function clr(){document.getElementById('t').value='';document.getElementById('o').value='';document.getElementById('msg').textContent=''}
+</script></div></body></html>

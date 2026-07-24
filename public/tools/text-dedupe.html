@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/tools/_shared.css"><title>文本去重 · 找兔子</title></head><body><div class="wrap">
+<h1><span class="logo">🐰</span> 文本去重</h1><p class="sub">多行文本去除重复行，保留首次出现顺序</p>
+<div class="card"><label>输入</label><textarea id="t" rows="8" placeholder="一行一条..."></textarea>
+<div style="margin:8px 0"><label style="display:inline"><input type="checkbox" id="trim" checked style="width:auto;margin-right:6px" onchange="run()"> 去除首尾空格</label>
+<label style="display:inline;margin-left:14px"><input type="checkbox" id="ci" style="width:auto;margin-right:6px" onchange="run()"> 忽略大小写</label></div>
+<button onclick="run()">去重</button></div>
+<div class="card"><label>结果</label><textarea id="o" rows="6"></textarea>
+<div class="muted" id="msg"></div></div>
+<script>
+function run(){
+  let lines=document.getElementById('t').value.split('\n');
+  const trim=document.getElementById('trim').checked,ci=document.getElementById('ci').checked;
+  const seen=new Set();const out=[];
+  for(let l of lines){let k=trim?l.trim():l;let key=ci?k.toLowerCase():k;if(!seen.has(key)){seen.add(key);out.push(k)}}
+  document.getElementById('o').value=out.join('\n');
+  document.getElementById('msg').textContent=`输入 ${lines.length} 行 → 去重后 ${out.length} 行，删除 ${lines.length-out.length} 行`;
+}
+</script></div></body></html>

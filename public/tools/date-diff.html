@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/tools/_shared.css"><title>日期差计算 · 找兔子</title></head>
+<body><div class="wrap">
+<h1><span class="logo">🐰</span> 日期差计算</h1><p class="sub">两个日期相差几天几月，适合算工期、纪念日</p>
+<div class="card">
+<div class="row">
+<div><label>开始日期</label><input type="date" id="d1" oninput="calc()"></div>
+<div><label>结束日期</label><input type="date" id="d2" oninput="calc()"></div>
+</div>
+</div>
+<div class="card">
+<div class="kv"><span>相差天数</span><b id="days">—</b></div>
+<div class="kv"><span>约多少月</span><b id="months">—</b></div>
+<div class="kv"><span>约多少年</span><b id="years">—</b></div>
+<div class="kv"><span>距今描述</span><b id="desc">—</b></div>
+</div>
+<script>
+function calc(){
+  const a=document.getElementById('d1').value,b=document.getElementById('d2').value;
+  if(!a||!b) return;
+  const d1=new Date(a),d2=new Date(b);
+  const ms=d2-d1; const days=Math.round(ms/86400000);
+  document.getElementById('days').textContent=days+' 天';
+  document.getElementById('months').textContent=(days/30.4375).toFixed(1)+' 月';
+  document.getElementById('years').textContent=(days/365.25).toFixed(2)+' 年';
+  document.getElementById('desc').textContent=days>0?`结束日比开始日晚 ${days} 天`:`结束日比开始日早 ${-days} 天`;
+}
+const t=new Date();
+document.getElementById('d1').value=t.toISOString().slice(0,10);
+t.setDate(t.getDate()+30);
+document.getElementById('d2').value=t.toISOString().slice(0,10);
+calc();
+</script></div></body></html>

@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/tools/_shared.css"><title>在线计算器 · 找兔子</title><style>
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.keys button{padding:16px 0;font-size:18px;background:#f5f5f4;color:#1c1917}
+.keys button:hover{background:#e7e5e4}
+.keys .eq{background:#f97316;color:#fff}
+.keys .eq:hover{background:#ea580c}
+.keys .op{background:#ffedd5;color:#c2410c}
+.disp{font-size:32px;text-align:right;padding:12px 4px;word-break:break-all;min-height:50px}
+</style></head><body><div class="wrap" style="max-width:380px">
+<h1><span class="logo">🐰</span> 在线计算器</h1><p class="sub">支持 + - × ÷ % 括号，键盘可用</p>
+<div class="card">
+<div class="disp" id="d">0</div>
+<div class="keys">
+<button onclick="k('C')">C</button>
+<button class="op" onclick="k('(')">(</button>
+<button class="op" onclick="k(')')">)</button>
+<button class="op" onclick="k('/')">÷</button>
+<button onclick="k('7')">7</button><button onclick="k('8')">8</button><button onclick="k('9')">9</button><button class="op" onclick="k('*')">×</button>
+<button onclick="k('4')">4</button><button onclick="k('5')">5</button><button onclick="k('6')">6</button><button class="op" onclick="k('-')">-</button>
+<button onclick="k('1')">1</button><button onclick="k('2')">2</button><button onclick="k('3')">3</button><button class="op" onclick="k('+')">+</button>
+<button onclick="k('0')">0</button><button onclick="k('.')">.</button><button class="op" onclick="k('%')">%</button>
+<button class="eq" onclick="eq()">=</button>
+</div>
+</div>
+<script>
+let s='';
+function k(c){if(c==='C'){s='';}else s+=c;render();}
+function render(){document.getElementById('d').textContent=s||'0'}
+function eq(){
+  try{
+    const r=Function('return ('+s.replace(/×/g,'*').replace(/÷/g,'/')+')')();
+    document.getElementById('d').textContent=String(r);s=String(r);
+  }catch(e){document.getElementById('d').textContent='错误';s=''}
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter')eq();
+  else if(e.key==='Escape')k('C');
+  else if(/[0-9+\-*/.()%]/.test(e.key))s+=e.key,render();
+});
+</script></div></body></html>

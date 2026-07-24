@@ -1,0 +1,44 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/tools/_shared.css"><title>单位换算 · 找兔子</title></head>
+<body><div class="wrap">
+<h1><span class="logo">🐰</span> 单位换算</h1><p class="sub">长度、重量、面积常用换算</p>
+<div class="card">
+<div class="row">
+<div><label>类别</label><select id="cat" onchange="build()">
+<option value="len">长度（米为基准）</option>
+<option value="wt">重量（千克为基准）</option>
+<option value="area">面积（平方米为基准）</option>
+</select></div>
+</div>
+<div class="row" style="margin-top:10px">
+<div><label>数值</label><input id="v" type="number" value="1" oninput="calc()"></div>
+<div><label>从</label><select id="from"></select></div>
+<div><label>到</label><select id="to"></select></div>
+</div>
+</div>
+<div class="card"><div class="out" id="out">—</div></div>
+<script>
+const DATA={
+  len:{m:1,km:1000,cm:0.01,mm:0.001,'里':500,'尺':0.3333,'寸':0.03333,'英尺':0.3048,'英里':1609.34},
+  wt:{kg:1,g:0.001,t:1000,'斤':0.5,'两':0.05,'磅':0.453592,'盎司':0.0283495},
+  area:{'m²':1,'km²':1e6,'公顷':1e4,'亩':666.667,'英亩':4046.86,'平方英尺':0.092903}
+};
+const NAME={m:'米',km:'千米',cm:'厘米',mm:'毫米','里':'里','尺':'尺','寸':'寸','英尺':'英尺','英里':'英里',kg:'千克',g:'克',t:'吨','斤':'斤','两':'两','磅':'磅','盎司':'盎司','m²':'平方米','km²':'平方千米','公顷':'公顷','亩':'亩','英亩':'英亩','平方英尺':'平方英尺'};
+function build(){
+  const keys=Object.keys(DATA[document.getElementById('cat').value]);
+  const f=document.getElementById('from'),t=document.getElementById('to');
+  f.innerHTML=keys.map(k=>`<option value="${k}">${NAME[k]}</option>`).join('');
+  t.innerHTML=keys.map(k=>`<option value="${k}">${NAME[k]}</option>`).join('');
+  f.value=keys[0]; t.value=keys[1]||keys[0];
+  calc();
+}
+function calc(){
+  const cat=DATA[document.getElementById('cat').value];
+  const v=parseFloat(document.getElementById('v').value)||0;
+  const f=cat[document.getElementById('from').value];
+  const t=cat[document.getElementById('to').value];
+  const r=v*f/t;
+  document.getElementById('out').textContent=`${v} ${NAME[document.getElementById('from').value]} = ${r.toLocaleString('zh-CN',{maximumFractionDigits:6})} ${NAME[document.getElementById('to').value]}`;
+}
+build();
+</script></div></body></html>

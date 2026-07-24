@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/tools/_shared.css"><title>正则测试 · 找兔子</title></head><body><div class="wrap">
+<h1><span class="logo">🐰</span> 正则测试</h1><p class="sub">输入正则与文本，实时高亮匹配</p>
+<div class="card">
+<div class="row"><div><label>正则</label><input id="p" value="\\d+" oninput="run()"></div>
+<div class="auto"><label>标志</label><input id="f" value="g" style="width:80px" oninput="run()"></div></div>
+</div>
+<div class="card"><label>测试文本</label><textarea id="t" rows="5" oninput="run()">电话 13800000099 和 13800000001</textarea></div>
+<div class="card"><label>匹配结果（高亮）</label><div class="out" id="out"></div>
+<div class="muted" id="count"></div></div>
+<script>
+function run(){
+  const p=document.getElementById('p').value,f=document.getElementById('f').value,t=document.getElementById('t').value;
+  const out=document.getElementById('out'),count=document.getElementById('count');
+  let re;
+  try{re=new RegExp(p,f)}catch(e){out.innerHTML='<span style="color:#dc2626">正则错误：'+e.message+'</span>';count.textContent='';return}
+  const matches=[...t.matchAll(re)];
+  let html=t,off=0;
+  // 高亮：用占位替换避免重叠
+  let parts=[];let last=0;
+  for(const m of matches){if(m.index===undefined)continue;parts.push(esc(t.slice(last,m.index)));parts.push('<mark>'+esc(m[0])+'</mark>');last=m.index+m[0].length}
+  parts.push(esc(t.slice(last)));
+  out.innerHTML=parts.join('')||'<span class="muted">无匹配</span>';
+  count.textContent=`共匹配 ${matches.length} 处`;
+}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+run();
+</script></div></body></html>

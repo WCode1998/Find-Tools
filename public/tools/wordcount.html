@@ -1,0 +1,25 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/tools/_shared.css"><title>字数统计 · 找兔子</title></head>
+<body><div class="wrap">
+<h1><span class="logo">🐰</span> 字数统计</h1><p class="sub">中英文字数、字符数、行数一键统计</p>
+<div class="card">
+<textarea id="t" rows="8" placeholder="粘贴文本自动统计..." oninput="calc()"></textarea>
+</div>
+<div class="card">
+<div class="kv"><span>字符数（含空格）</span><b id="c1">0</b></div>
+<div class="kv"><span>字符数（不含空格）</span><b id="c2">0</b></div>
+<div class="kv"><span>中文字数</span><b id="c3">0</b></div>
+<div class="kv"><span>英文单词数</span><b id="c4">0</b></div>
+<div class="kv"><span>行数</span><b id="c5">0</b></div>
+</div>
+<script>
+function calc(){
+  const t=document.getElementById('t').value;
+  document.getElementById('c1').textContent=t.length;
+  document.getElementById('c2').textContent=t.replace(/\s/g,'').length;
+  document.getElementById('c3').textContent=(t.match(/[一-龥]/g)||[]).length;
+  document.getElementById('c4').textContent=(t.match(/[a-zA-Z]+/g)||[]).length;
+  document.getElementById('c5').textContent=t===''?0:t.split('\n').length;
+}
+calc();
+</script></div></body></html>

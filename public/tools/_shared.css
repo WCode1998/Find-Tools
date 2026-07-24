@@ -1,0 +1,42 @@
+/* 找兔子平台工具通用样式 */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: #fafaf9;
+  color: #1c1917;
+  padding: 16px;
+}
+.wrap { max-width: 760px; margin: 0 auto; }
+h1 { font-size: 18px; margin: 0 0 4px; display: flex; align-items: center; gap: 6px; }
+h1 .logo { color: #f97316; }
+.sub { color: #78716c; font-size: 13px; margin-bottom: 16px; }
+.card {
+  background: #fff; border: 1px solid #e7e5e4; border-radius: 12px;
+  padding: 16px; box-shadow: 0 1px 2px rgba(0,0,0,.04); margin-bottom: 14px;
+}
+label { display: block; font-size: 13px; font-weight: 500; color: #44403c; margin-bottom: 6px; }
+input, textarea, select {
+  width: 100%; padding: 9px 11px; font-size: 14px; border: 1px solid #d6d3d1;
+  border-radius: 8px; outline: none; background: #fff;
+}
+input:focus, textarea:focus, select:focus { border-color: #f97316; box-shadow: 0 0 0 3px #ffedd5; }
+textarea { resize: vertical; min-height: 80px; font-family: inherit; }
+button {
+  background: #f97316; color: #fff; border: none; border-radius: 8px;
+  padding: 9px 16px; font-size: 14px; font-weight: 500; cursor: pointer;
+}
+button:hover { background: #ea580c; }
+button.ghost { background: #f5f5f4; color: #44403c; }
+button + button { margin-left: 8px; }
+.row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.row > * { flex: 1; min-width: 120px; }
+.row .auto { flex: 0 0 auto; }
+.out { background: #f5f5f4; border-radius: 8px; padding: 12px; font-size: 14px; word-break: break-all; min-height: 40px; }
+.tag { display: inline-block; background: #ffedd5; color: #c2410c; border-radius: 999px; padding: 2px 10px; font-size: 12px; margin-bottom: 10px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.muted { color: #a8a29e; font-size: 12px; }
+.kv { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed #e7e5e4; font-size: 14px; }
+.kv:last-child { border: 0; }
+.kv b { color: #f97316; }
+a { color: #f97316; }

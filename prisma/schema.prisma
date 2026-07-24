@@ -1,0 +1,200 @@
+// 找兔子 - 数据模型
+// 生产环境切换 PostgreSQL：改 datasource provider 为 "postgresql" 并更新 DATABASE_URL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// SQLite 不支持 enum，用 String + 默认值约束；切 PostgreSQL 后可还原为 enum
+model User {
+  id           String   @id @default(cuid())
+  phone        String   @unique
+  nickname     String
+  avatar       String?
+  passwordHash String?
+  role         String   @default("USER") // USER | SELLER | ADMIN
+  sellerCredit Int      @default(60)
+  buyerCredit  Int      @default(60)
+  balance      Int      @default(0) // 平台余额（分）
+  invitedBy    String?
+  createdAt    DateTime @default(now())
+
+  tools           Tool[]
+  bountiesPosted  Bounty[]       @relation("BountyPoster")
+  bountiesTaken   Bounty[]       @relation("BountyTaker")
+  bids            Bid[]
+  orders          Order[]        @relation("OrderBuyer")
+  sales           Order[]        @relation("OrderSeller")
+  reviews         Review[]
+  sessions        Session[]
+  withdrawals     Withdrawal[]
+  messages        Message[]
+
+  @@index([invitedBy])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ============ 工具 ============
+
+model Tool {
+  id           String      @id @default(cuid())
+  name         String
+  tagline      String
+  description  String
+  sellerId     String
+  format       String      // WEB | EXE | APK | MINIAPP | TEMPLATE | SCRIPT
+  funcTags    String      @default("[]") // JSON 数组，多标签
+  coverUrls    String      @default("[]") // JSON 数组，最多3张
+  priceType   String      // FREE | FIXED | TIP
+  price       Int         @default(0) // 分；免费=0，随缘=0
+  // 内容载体
+  webUrl       String? // 在线网页工具：iframe URL
+  fileUrl      String? // 下载类：文件包 URL
+  fileSize     Int?    // 字节
+  miniAppId    String? // 小程序 AppID
+  miniPath    String? // 小程序页面路径
+  instructions String?
+  status       String      @default("PENDING") // PENDING | APPROVED | REJECTED | TAKEN_DOWN
+  rejectReason String?
+  useCount     Int         @default(0) // 有效使用次数（北极星指标）
+  saleCount    Int         @default(0)
+  ratingSum    Int         @default(0)
+  ratingCount  Int         @default(0)
+  publishedAt DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  seller  User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  orders  Order[]
+  reviews Review[]
+
+  @@index([sellerId])
+  @@index([status])
+  @@index([format])
+}
+
+// ============ 订单 ============
+
+model Order {
+  id        String      @id @default(cuid())
+  buyerId   String
+  sellerId  String
+  toolId    String
+  amount    Int         // 分
+  platformFee Int      @default(0)
+  sellerIncome Int     @default(0)
+  status    String      @default("PENDING") // PENDING | PAID | REFUNDED
+  paidAt    DateTime?
+  createdAt DateTime    @default(now())
+
+  buyer  User @relation("OrderBuyer", fields: [buyerId], references: [id], onDelete: Cascade)
+  seller User @relation("OrderSeller", fields: [sellerId], references: [id], onDelete: Cascade)
+  tool   Tool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@index([buyerId])
+  @@index([sellerId])
+  @@index([toolId])
+}
+
+// ============ 悬赏 ============
+
+model Bounty {
+  id          String       @id @default(cuid())
+  title       String
+  description String
+  category    String
+  reward      Int          // 分
+  deadline    DateTime
+  posterId    String
+  takerId     String?
+  status      String       @default("OPEN") // OPEN | ASSIGNED | DELIVERED | COMPLETED | DISPUTE | CLOSED
+  // 托管赏金记录
+  escrowed    Boolean      @default(false)
+  deliverableUrl String?
+  completedAt DateTime?
+  createdAt   DateTime     @default(now())
+
+  poster User   @relation("BountyPoster", fields: [posterId], references: [id], onDelete: Cascade)
+  taker User?   @relation("BountyTaker", fields: [takerId], references: [id], onDelete: SetNull)
+  bids  Bid[]
+
+  @@index([posterId])
+  @@index([status])
+}
+
+model Bid {
+  id        String   @id @default(cuid())
+  bountyId  String
+  bidderId  String
+  proposal  String
+  accepted  Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  bounty Bounty @relation(fields: [bountyId], references: [id], onDelete: Cascade)
+  bidder User   @relation(fields: [bidderId], references: [id], onDelete: Cascade)
+
+  @@index([bountyId])
+  @@index([bidderId])
+}
+
+// ============ 评价 ============
+
+model Review {
+  id      String   @id @default(cuid())
+  toolId  String
+  userId  String
+  rating  Int      // 1-5
+  comment String?
+  createdAt DateTime @default(now())
+
+  tool Tool @relation(fields: [toolId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([toolId, userId])
+  @@index([toolId])
+}
+
+// ============ 提现 ============
+
+model Withdrawal {
+  id        String   @id @default(cuid())
+  userId    String
+  amount    Int      // 分
+  method    String   // WECHAT / BANK
+  status    String   @default("PENDING") // PENDING / DONE / FAILED
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ============ 消息/通知 ============
+
+model Message {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  content   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
